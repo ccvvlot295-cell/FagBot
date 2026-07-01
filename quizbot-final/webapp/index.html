@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Profile</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>window.__LANG__ = 'uk';</script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg2: #f4f4f4;
+      --bg3: #e8e8e8;
+      --text: #1a1a1a;
+      --text2: #555555;
+      --text3: #888888;
+      --accent: #5b7fe8;
+      --accent2: #4a6fd1;
+      --success: #34c759;
+      --warn: #ff9500;
+      --danger: #ff3b30;
+      --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --bg2: #2c2c2e;
+        --bg3: #3a3a3c;
+        --text: #ffffff;
+        --text2: #ebebf5cc;
+        --text3: #ebebf599;
+        --card-shadow: 0 2px 12px rgba(0,0,0,0.4);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    .tg-dark body {
+      --bg: #1c1c1e;
+      --bg2: #2c2c2e;
+      --bg3: #3a3a3c;
+      --text: #ffffff;
+      --text2: #ebebf5cc;
+      --text3: #ebebf599;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+      text-align: center;
+      position: relative;
+    }
+    .header-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 12px;
+    }
+    .header-name {
+      font-size: 22px; font-weight: 700; margin-bottom: 4px;
+    }
+    .header-sub {
+      font-size: 13px; opacity: 0.8;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--bg3);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 1; min-width: 80px;
+      padding: 12px 8px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text3);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Pages */
+    .page { display: none; padding: 16px; }
+    .page.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+    .card-title {
+      font-size: 11px; font-weight: 600;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+
+    /* Stat grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--bg2);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      box-shadow: var(--card-shadow);
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 26px; font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 11px; color: var(--text3);
+      margin-top: 4px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      background: var(--bg3);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), #8b5cf6);
+      transition: width 0.5s ease;
+    }
+
+    /* Attempt item */
+    .attempt-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--bg3);
+    }
+    .attempt-item:last-child { border-bottom: none; }
+    .attempt-icon {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .attempt-info { flex: 1; min-width: 0; }
+    .attempt-name {
+      font-size: 14px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .attempt-meta {
+      font-size: 12px; color: var(--text3); margin-top: 2px;
+    }
+    .attempt-score {
+      font-size: 15px; font-weight: 700;
+      color: var(--accent); flex-shrink: 0;
+    }
+
+    /* Achievement badge */
+    .ach-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ach-badge {
+      background: var(--bg2);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      box-shadow: var(--card-shadow);
+      text-align: center;
+    }
+    .ach-badge.locked {
+      opacity: 0.35;
+      filter: grayscale(1);
+    }
+    .ach-emoji { font-size: 28px; margin-bottom: 6px; }
+    .ach-name {
+      font-size: 12px; font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .ach-desc {
+      font-size: 10px; color: var(--text3);
+      line-height: 1.3;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text3);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-text { font-size: 15px; font-weight: 500; margin-bottom: 6px; color: var(--text2); }
+    .empty-sub { font-size: 13px; }
+
+    /* Loader */
+    .loader {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 200px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--bg3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Section title */
+    .section-title {
+      font-size: 13px; font-weight: 700;
+      color: var(--text2);
+      margin: 16px 0 8px;
+    }
+
+    /* Test type chip */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--bg3);
+      color: var(--text2);
+    }
+
+    /* Duration tag */
+    .dur-tag {
+      font-size: 11px;
+      color: var(--text3);
+      margin-left: 4px;
+    }
+
+    /* Global stats item */
+    .gstat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--bg3);
+      font-size: 14px;
+    }
+    .gstat-row:last-child { border-bottom: none; }
+    .gstat-val { font-weight: 700; color: var(--accent); }
+
+    /* Language switch */
+    .lang-switch {
+      position: absolute;
+      top: 16px; right: 16px;
+      display: flex;
+      background: rgba(255,255,255,0.2);
+      border-radius: 99px;
+      padding: 2px;
+    }
+    .lang-opt {
+      padding: 5px 10px;
+      font-size: 12px; font-weight: 700;
+      color: #fff;
+      opacity: 0.6;
+      border-radius: 99px;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .lang-opt.active {
+      opacity: 1;
+      background: rgba(255,255,255,0.25);
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="lang-switch" id="langSwitch">
+    <div class="lang-opt" data-lang="uk" onclick="onLangClick('uk')">UA</div>
+    <div class="lang-opt" data-lang="ru" onclick="onLangClick('ru')">RU</div>
+  </div>
+  <div class="header-avatar" id="headerAvatar">👤</div>
+  <div class="header-name" id="headerName">…</div>
+  <div class="header-sub" id="headerSub"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tabBtn-overview" onclick="switchTab('overview')"></div>
+  <div class="tab" id="tabBtn-history" onclick="switchTab('history')"></div>
+  <div class="tab" id="tabBtn-achievements" onclick="switchTab('achievements')"></div>
+  <div class="tab" id="tabBtn-global" onclick="switchTab('global')"></div>
+</div>
+
+<div id="tab-overview" class="page active">
+  <div class="loader"><div class="spinner"></div></div>
+</div>
+
+<div id="tab-history" class="page">
+  <div class="loader"><div class="spinner"></div></div>
+</div>
+
+<div id="tab-achievements" class="page">
+  <div class="loader"><div class="spinner"></div></div>
+</div>
+
+<div id="tab-global" class="page">
+  <div class="loader"><div class="spinner"></div></div>
+</div>
+
+<script>
+(function () {
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.colorScheme === 'dark') document.documentElement.classList.add('tg-dark');
+    if (tg.themeParams?.bg_color) document.body.style.background = tg.themeParams.bg_color;
+  }
+
+  let telegramId = null;
+  let currentLang = window.__LANG__ || 'uk';
+  let bundle = null;    // { ui, tests, achievements } for currentLang
+  let userData = null;  // { user, stats, attempts, achievements }
+  let globalData = null;
+  let renderedTabs = new Set();
+  const TAB_NAMES = ['overview', 'history', 'achievements', 'global'];
+
+  // ── i18n ──────────────────────────────────────
+  function t(path, vars) {
+    let node = bundle?.ui;
+    for (const part of path.split('.')) {
+      if (node == null || typeof node !== 'object') { node = undefined; break; }
+      node = node[part];
+    }
+    if (typeof node !== 'string') return path;
+    if (vars) {
+      return node.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+    }
+    return node;
+  }
+
+  function testName(testType) {
+    return bundle?.tests?.[testType]?.name || testType;
+  }
+  function testEmoji(testType) {
+    return bundle?.tests?.[testType]?.emoji || '🎯';
+  }
+
+  // ── Fetch ─────────────────────────────────────
+  async function loadUserData(tid) {
+    const res = await fetch(`/api/user?telegram_id=${tid}`);
+    if (!res.ok) return null;
+    return res.json();
+  }
+
+  async function loadGlobalData() {
+    const url = telegramId ? `/api/global?telegram_id=${telegramId}` : '/api/global';
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return res.json();
+  }
+
+  async function postLanguage(lang) {
+    try {
+      await fetch('/api/set_language', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telegram_id: telegramId, language: lang }),
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ── Language switch ───────────────────────────
+  function renderLangSwitch() {
+    document.querySelectorAll('.lang-opt').forEach(el => {
+      el.classList.toggle('active', el.dataset.lang === currentLang);
+    });
+  }
+
+  window.onLangClick = async function (lang) {
+    if (lang === currentLang || !telegramId) return;
+    currentLang = lang;
+    renderLangSwitch();
+    await postLanguage(lang);
+    userData = await loadUserData(telegramId);
+    if (userData) {
+      bundle = userData.locale;
+      currentLang = userData.user.language || lang;
+    }
+    globalData = null;
+    renderedTabs.clear();
+    renderChrome();
+    const active = TAB_NAMES.find(n => document.getElementById(`tab-${n}`)?.classList.contains('active')) || 'overview';
+    renderedTabs.add(active);
+    renderTab(active);
+  };
+
+  // ── Static chrome (tab labels, titles, etc.) ──
+  function renderChrome() {
+    document.documentElement.lang = currentLang;
+    document.title = t('webapp.title');
+    document.getElementById('tabBtn-overview').textContent = t('webapp.tab_overview');
+    document.getElementById('tabBtn-history').textContent = t('webapp.tab_history');
+    document.getElementById('tabBtn-achievements').textContent = t('webapp.tab_achievements');
+    document.getElementById('tabBtn-global').textContent = t('webapp.tab_global');
+    renderLangSwitch();
+  }
+
+  // ── Tabs ──────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((el, i) => {
+      el.classList.toggle('active', TAB_NAMES[i] === name);
+    });
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById(`tab-${name}`);
+    if (page) page.classList.add('active');
+
+    if (!renderedTabs.has(name)) {
+      renderedTabs.add(name);
+      renderTab(name);
+    }
+  }
+  window.switchTab = switchTab;
+
+  function renderTab(name) {
+    if (name === 'overview') renderOverview();
+    else if (name === 'history') renderHistory();
+    else if (name === 'achievements') renderAchievements();
+    else if (name === 'global') renderGlobal();
+  }
+
+  // ── Overview ──────────────────────────────────
+  function renderOverview() {
+    const el = document.getElementById('tab-overview');
+    if (!userData) {
+      el.innerHTML = emptyState('📭', t('webapp.no_data_title'), t('webapp.no_data_sub'));
+      return;
+    }
+    const { stats, attempts } = userData;
+    const last3 = (attempts || []).slice(0, 3);
+
+    let recentHTML = '';
+    if (last3.length) {
+      recentHTML = `<div class="section-title">${t('webapp.recent_tests')}</div>` +
+        `<div class="card">` +
+        last3.map(a => attemptItemHTML(a)).join('') +
+        `</div>`;
+    }
+
+    el.innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-value">${stats.total_completed}</div>
+          <div class="stat-label">${t('webapp.stat_completed')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${userData.achievements.length}</div>
+          <div class="stat-label">${t('webapp.stat_achievements')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${stats.avg_percentage.toFixed(0)}%</div>
+          <div class="stat-label">${t('webapp.stat_avg')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${stats.best_percentage.toFixed(0)}%</div>
+          <div class="stat-label">${t('webapp.stat_best')}</div>
+        </div>
+      </div>
+      ${stats.total_completed > 0 ? `
+        <div class="card">
+          <div class="card-title">${t('webapp.profile_progress')}</div>
+          ${progressRow(t('webapp.learning_style_row'), countByType(attempts, 'learning_style'), 5)}
+          ${progressRow(t('webapp.character_type_row'), countByType(attempts, 'character_type'), 5)}
+          ${progressRow(t('webapp.iq_row'), countByType(attempts, 'iq'), 5)}
+        </div>` : ''}
+      ${recentHTML}
+    `;
+  }
+
+  function countByType(attempts, type) {
+    return (attempts || []).filter(a => a.test_type === type).length;
+  }
+
+  function progressRow(label, value, max) {
+    const pct = Math.min(100, Math.round(value / max * 100));
+    return `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;color:var(--text2)">${label}</span>
+          <span style="font-size:12px;color:var(--text3)">${value} ${t('webapp.attempts_suffix')}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }
+
+  // ── History ───────────────────────────────────
+  function renderHistory() {
+    const el = document.getElementById('tab-history');
+    const attempts = userData?.attempts || [];
+    if (!attempts.length) {
+      el.innerHTML = emptyState('📝', t('webapp.no_history_title'), t('webapp.no_history_sub'));
+      return;
+    }
+    el.innerHTML = `<div class="card">${attempts.map(a => attemptItemHTML(a)).join('')}</div>`;
+  }
+
+  function attemptItemHTML(a) {
+    const name = testName(a.test_type);
+    const emoji = testEmoji(a.test_type);
+    const pct = (a.percentage || 0).toFixed(0);
+    const mins = Math.floor((a.duration_seconds || 0) / 60);
+    const secs = (a.duration_seconds || 0) % 60;
+    const durStr = mins > 0 ? `${mins}:${String(secs).padStart(2,'0')}` : `${secs}с`;
+    const label = a.result_label || t('common.dash');
+    const attemptN = a.attempt_number || 1;
+    return `
+      <div class="attempt-item">
+        <div class="attempt-icon">${emoji}</div>
+        <div class="attempt-info">
+          <div class="attempt-name">${name}</div>
+          <div class="attempt-meta">${label} · ⏱ ${durStr} · #${attemptN}</div>
+        </div>
+        <div class="attempt-score">${pct}%</div>
+      </div>`;
+  }
+
+  // ── Achievements ──────────────────────────────
+  function renderAchievements() {
+    const el = document.getElementById('tab-achievements');
+    const earned = new Set((userData?.achievements || []).map(a => a.key));
+    const allAch = bundle?.achievements || {};
+    const keys = Object.keys(allAch);
+    const total = keys.length;
+    const count = earned.size;
+
+    const badges = keys.map(key => {
+      const a = allAch[key];
+      return `
+      <div class="ach-badge ${earned.has(key) ? '' : 'locked'}">
+        <div class="ach-emoji">${a.emoji}</div>
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.description}</div>
+      </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="card" style="text-align:center;margin-bottom:16px">
+        <div style="font-size:32px;margin-bottom:8px">🏆</div>
+        <div style="font-size:20px;font-weight:700;color:var(--accent)">${count} / ${total}</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px">${t('webapp.achievements_unlocked')}</div>
+        <div class="progress-bar" style="margin-top:12px">
+          <div class="progress-fill" style="width:${total ? Math.round(count/total*100) : 0}%"></div>
+        </div>
+      </div>
+      <div class="ach-grid">${badges}</div>`;
+  }
+
+  // ── Global ────────────────────────────────────
+  async function renderGlobal() {
+    const el = document.getElementById('tab-global');
+    if (!globalData) {
+      globalData = await loadGlobalData();
+    }
+    if (!globalData) {
+      el.innerHTML = emptyState('📡', t('webapp.load_error_title'), t('webapp.load_error_sub'));
+      return;
+    }
+    const g = globalData;
+    const avgMin = Math.floor((g.avg_duration_seconds || 0) / 60);
+    const avgSec = (g.avg_duration_seconds || 0) % 60;
+    const durStr = avgMin > 0
+      ? t('common.time_with_minutes', { m: avgMin, s: avgSec })
+      : t('common.time_seconds_only', { s: avgSec });
+    const popName = g.popular_test ? (g.popular_test.test_name || testName(g.popular_test.test_type)) : t('common.dash');
+    const localeTag = currentLang === 'ru' ? 'ru' : 'uk';
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-title">${t('webapp.global_title')}</div>
+        <div class="gstat-row">
+          <span>${t('webapp.global_users')}</span>
+          <span class="gstat-val">${(g.total_users || 0).toLocaleString(localeTag)}</span>
+        </div>
+        <div class="gstat-row">
+          <span>${t('webapp.global_tests')}</span>
+          <span class="gstat-val">${(g.total_attempts || 0).toLocaleString(localeTag)}</span>
+        </div>
+        <div class="gstat-row">
+          <span>${t('webapp.global_avg_time')}</span>
+          <span class="gstat-val">${durStr}</span>
+        </div>
+        <div class="gstat-row">
+          <span>${t('webapp.global_popular')}</span>
+          <span class="gstat-val" style="font-size:12px">${popName}</span>
+        </div>
+        ${g.common_learning_style ? `
+        <div class="gstat-row">
+          <span>${t('webapp.global_common_learning')}</span>
+          <span class="gstat-val" style="font-size:12px">${g.common_learning_style.result_label || t('common.dash')}</span>
+        </div>` : ''}
+        ${g.common_personality ? `
+        <div class="gstat-row">
+          <span>${t('webapp.global_common_personality')}</span>
+          <span class="gstat-val" style="font-size:12px">${g.common_personality.result_label || t('common.dash')}</span>
+        </div>` : ''}
+      </div>`;
+  }
+
+  // ── Helpers ───────────────────────────────────
+  function emptyState(icon, title, sub) {
+    return `<div class="empty">
+      <div class="empty-icon">${icon}</div>
+      <div class="empty-text">${title}</div>
+      <div class="empty-sub">${sub}</div>
+    </div>`;
+  }
+
+  function updateHeader(user) {
+    if (!user) return;
+    const avatar = document.getElementById('headerAvatar');
+    const name = document.getElementById('headerName');
+    const sub = document.getElementById('headerSub');
+    const initials = (user.first_name || '?')[0].toUpperCase();
+    avatar.textContent = initials;
+    name.textContent = [user.first_name, user.last_name].filter(Boolean).join(' ');
+    sub.textContent = user.username ? `@${user.username}` : `ID ${user.telegram_id}`;
+  }
+
+  // ── Init ──────────────────────────────────────
+  async function init() {
+    document.getElementById('headerName').textContent = currentLang === 'ru' ? 'Загрузка…' : 'Завантаження…';
+
+    if (tg?.initDataUnsafe?.user?.id) {
+      telegramId = tg.initDataUnsafe.user.id;
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      const tid = params.get('telegram_id');
+      if (tid) telegramId = parseInt(tid, 10);
+    }
+
+    if (!telegramId) {
+      bundle = { ui: {}, tests: {}, achievements: {} };
+      document.getElementById('headerName').textContent = currentLang === 'ru' ? 'Гость' : 'Гість';
+      document.getElementById('headerSub').textContent = currentLang === 'ru' ? 'Откройте через бота' : 'Відкрийте через бота';
+      const title = currentLang === 'ru' ? 'Откройте через бота' : 'Відкрийте через бота';
+      const sub = currentLang === 'ru' ? 'Нажмите кнопку «Открыть профиль» в боте' : 'Натисніть кнопку «Відкрити профіль» у боті';
+      renderLangSwitch();
+      document.getElementById('tab-overview').innerHTML = emptyState('🤖', title, sub);
+      return;
+    }
+
+    userData = await loadUserData(telegramId);
+    if (userData) {
+      bundle = userData.locale;
+      currentLang = userData.user.language || currentLang;
+      updateHeader(userData.user);
+    } else {
+      bundle = { ui: {}, tests: {}, achievements: {} };
+      document.getElementById('headerName').textContent = t('webapp.not_found_name') === 'webapp.not_found_name'
+        ? (currentLang === 'ru' ? 'Не найдено' : 'Не знайдено')
+        : t('webapp.not_found_name');
+    }
+
+    renderChrome();
+    renderedTabs.add('overview');
+    renderOverview();
+  }
+
+  init().catch(console.error);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: quiz-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m bot.main
+    healthCheckPath: /ping
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        value: "7520370397"
+      - key: DATABASE_PATH
+        value: /data/quiz.db
+      - key: PORT
+        value: "8000"
+      - key: WEBAPP_URL
+        fromService:
+          type: web
+          name: quiz-bot
+          property: host
+      - key: LOG_LEVEL
+        value: INFO
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SELF_PING_ENABLED
+        value: "true"
+    disk:
+      name: quiz-data
+      mountPath: /data
+      sizeGB: 1
