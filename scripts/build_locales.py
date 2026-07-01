@@ -90,7 +90,7 @@ UI_UK: dict = {
         "cancel": "❌ Скасувати",
     },
     "quiz": {
-        "question_header": "<b>{test_name}</b>  ·  Запитання {current} з {total}",
+        "question_header": "📝 {test_name}  •  {current}/{total}",
         "intro_conditions_title": "📋 <b>Умови тесту:</b>",
         "intro_question_count": "• Кількість запитань: <b>{n}</b>",
         "intro_honest": "• Відповідайте чесно та інстинктивно",
@@ -308,7 +308,7 @@ UI_RU: dict = {
         "cancel": "❌ Отменить",
     },
     "quiz": {
-        "question_header": "<b>{test_name}</b>  ·  Вопрос {current} из {total}",
+        "question_header": "📝 {test_name}  •  {current}/{total}",
         "intro_conditions_title": "📋 <b>Условия теста:</b>",
         "intro_question_count": "• Количество вопросов: <b>{n}</b>",
         "intro_honest": "• Отвечайте честно и интуитивно",

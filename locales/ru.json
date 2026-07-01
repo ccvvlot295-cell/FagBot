@@ -46,7 +46,7 @@
       "cancel": "❌ Отменить"
     },
     "quiz": {
-      "question_header": "<b>{test_name}</b>  ·  Вопрос {current} из {total}",
+      "question_header": "📝 {test_name}  •  {current}/{total}",
       "intro_conditions_title": "📋 <b>Условия теста:</b>",
       "intro_question_count": "• Количество вопросов: <b>{n}</b>",
       "intro_honest": "• Отвечайте честно и интуитивно",

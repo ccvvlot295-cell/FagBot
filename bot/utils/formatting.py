@@ -70,7 +70,7 @@ def fmt_question(
     lang: str = "uk",
 ) -> str:
     header = i18n.t(lang, "quiz.question_header", test_name=test_name, current=current, total=total)
-    return f"{header}\n{'─' * 32}\n\n❓ {question_text}"
+    return f"{header}\n\n❓ {question_text}"
 
 
 def fmt_result(
