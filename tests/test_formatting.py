@@ -30,7 +30,7 @@ def test_fmt_test_intro_for_all_tests():
 
 
 def test_fmt_question_contains_progress_and_text():
-    text = fmt_question("📚 Стиль навчання", "Тестове запитання?", current=3, total=15)
+    text = fmt_question("📚 Стиль навчання", "Тестове запитання?", options=["Варіант А", "Варіант Б", "Варіант В", "Варіант Г"], current=3, total=15)
     assert "3" in text and "15" in text
     assert "Тестове запитання?" in text
 

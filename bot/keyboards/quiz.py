@@ -19,14 +19,17 @@ def question_kb(
 ) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     labels = _OPTION_LABELS.get(lang, _OPTION_LABELS["uk"])
-    for i, option in enumerate(options):
-        label = labels[i] if i < len(labels) else str(i + 1)
-        builder.row(
-            InlineKeyboardButton(
-                text=f"{label}) {option}",
-                callback_data=f"answer:{attempt_id}:{question_id}:{i}",
-            )
+
+    # One row of short letter buttons — full answer text is in the message
+    buttons = [
+        InlineKeyboardButton(
+            text=f"  {labels[i] if i < len(labels) else str(i+1)}  ",
+            callback_data=f"answer:{attempt_id}:{question_id}:{i}",
         )
+        for i in range(len(options))
+    ]
+    builder.row(*buttons)
+
     # Progress bar
     progress = _progress_bar(current, total)
     builder.row(

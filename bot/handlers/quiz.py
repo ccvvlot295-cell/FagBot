@@ -237,6 +237,7 @@ async def _send_question(
     text = fmt_question(
         test_name=test_name,
         question_text=q["text"],
+        options=q["options"],
         current=index + 1,
         total=total,
         lang=lang,

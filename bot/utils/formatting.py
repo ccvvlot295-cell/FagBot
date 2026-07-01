@@ -65,12 +65,17 @@ def _est_minutes(n: int) -> str:
 def fmt_question(
     test_name: str,
     question_text: str,
+    options: list[str],
     current: int,
     total: int,
     lang: str = "uk",
 ) -> str:
     header = i18n.t(lang, "quiz.question_header", test_name=test_name, current=current, total=total)
-    return f"{header}\n\n❓ {question_text}"
+    labels = ["А", "Б", "В", "Г", "Ґ"] if lang == "uk" else ["А", "Б", "В", "Г", "Д"]
+    options_text = "\n".join(
+        f"<b>{labels[i]})</b> {opt}" for i, opt in enumerate(options) if i < len(labels)
+    )
+    return f"{header}\n\n❓ <b>{question_text}</b>\n\n{options_text}"
 
 
 def fmt_result(
